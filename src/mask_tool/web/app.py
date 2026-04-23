@@ -85,31 +85,275 @@ def _inject_css():
     <style>
     /* 整体 */
     .main .block-container { padding-top: 2rem; }
-    stApp { background: #f8f9fb; }
+    .main {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        min-height: 100vh;
+    }
+
+    /* 背景装饰 */
+    .main::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 70%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* 隐私模式容器 */
+    .privacy-mode-active .main,
+    .privacy-mode-active .stApp,
+    .privacy-mode-active [data-testid="stSidebar"],
+    .privacy-mode-active .element-container,
+    .privacy-mode-active .stMarkdown,
+    .privacy-mode-active .stDataFrame,
+    .privacy-mode-active .stButton,
+    .privacy-mode-active .stSelectbox,
+    .privacy-mode-active .stTextInput,
+    .privacy-mode-active .stFileUploader,
+    .privacy-mode-active .stTab,
+    .privacy-mode-active .stExpander,
+    .privacy-mode-active .stMetric,
+    .privacy-mode-active .stCheckbox,
+    .privacy-mode-active .stRadio,
+    .privacy-mode-active .stSlider,
+    .privacy-mode-active .stToggle,
+    .privacy-mode-active .stTextArea,
+    .privacy-mode-active .stNumberInput,
+    .privacy-mode-active .stDateInput,
+    .privacy-mode-active .stTimeInput,
+    .privacy-mode-active .stColorPicker,
+    .privacy-mode-active .stMultiSelect,
+    .privacy-mode-active .stSelectSlider,
+    .privacy-mode-active .stFileUploaderDropzone,
+    .privacy-mode-active .stForm,
+    .privacy-mode-active .stFormSubmitButton,
+    .privacy-mode-active .stDownloadButton,
+    .privacy-mode-active .stCameraInput,
+    .privacy-mode-active .stImage,
+    .privacy-mode-active .stAudio,
+    .privacy-mode-active .stVideo,
+    .privacy-mode-active .stAltair,
+    .privacy-mode-active .stBokehChart,
+    .privacy-mode-active .stPlotlyChart,
+    .privacy-mode-active .stPyplot,
+    .privacy-mode-active .stGraphvizChart,
+    .privacy-mode-active .stDeckGlJsonChart,
+    .privacy-mode-active .stVegaLiteChart,
+    .privacy-mode-active .stDataFrame,
+    .privacy-mode-active .stTable,
+    .privacy-mode-active .stJson,
+    .privacy-mode-active .stCode,
+    .privacy-mode-active .stEcho,
+    .privacy-mode-active .stException,
+    .privacy-mode-active .stWarning,
+    .privacy-mode-active .stInfo,
+    .privacy-mode-active .stSuccess,
+    .privacy-mode-active .stError {
+        filter: blur(var(--privacy-blur, 8px));
+        opacity: var(--privacy-opacity, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    /* 隐私控制按钮保持可见 */
+    .privacy-control-panel {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 999999;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(59, 130, 246, 0.5);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(10px);
+        min-width: 280px;
+    }
+
+    .privacy-control-panel:hover {
+        border-color: rgba(59, 130, 246, 0.8);
+        box-shadow: 0 12px 40px rgba(59, 130, 246, 0.2);
+    }
+
+    .privacy-toggle-btn {
+        width: 100%;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .privacy-toggle-btn:hover {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+
+    .privacy-toggle-btn.active {
+        background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    }
+
+    .privacy-toggle-btn.active:hover {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.4);
+    }
+
+    .privacy-slider-container {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .privacy-slider-label {
+        color: #e2e8f0;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .privacy-slider-value {
+        color: #60a5fa;
+        font-weight: 600;
+    }
+
+    .privacy-slider {
+        width: 100%;
+        height: 6px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: linear-gradient(90deg, #1e293b, #334155);
+        border-radius: 3px;
+        outline: none;
+        cursor: pointer;
+    }
+
+    .privacy-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
+        transition: all 0.2s ease;
+    }
+
+    .privacy-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.7);
+    }
+
+    .privacy-hint {
+        margin-top: 10px;
+        font-size: 11px;
+        color: #94a3b8;
+        text-align: center;
+        line-height: 1.5;
+    }
 
     /* 侧边栏 */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+        background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        border-right: 1px solid rgba(59, 130, 246, 0.2);
     }
     [data-testid="stSidebar"] * { color: #e0e0e0 !important; }
+    [data-testid="stSidebar"]::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    /* 主内容区背景 */
+    .main .block-container {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* 标题样式 */
+    h1, h2, h3, h4 {
+        color: #f1f5f9 !important;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .stMarkdown p, .stMarkdown li, .stMarkdown span {
+        color: #cbd5e1 !important;
+    }
 
     /* 指标卡片 */
     .metric-card {
-        background: white;
-        border-radius: 12px;
-        padding: 1rem 1.5rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 16px;
+        padding: 1.5rem 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         text-align: center;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
     }
+
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .metric-card:hover::before {
+        opacity: 1;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(59, 130, 246, 0.2);
+        border-color: rgba(59, 130, 246, 0.5);
+    }
+
     .metric-card .value {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #1a1a2e;
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
+
     .metric-card .label {
-        font-size: 0.85rem;
-        color: #666;
-        margin-top: 0.25rem;
+        font-size: 0.9rem;
+        color: #94a3b8;
+        margin-top: 0.5rem;
+        font-weight: 500;
     }
 
     /* 检测结果表格 */
@@ -118,127 +362,387 @@ def _inject_css():
         border-collapse: separate;
         border-spacing: 0;
         font-size: 0.9rem;
+        background: rgba(15, 23, 42, 0.8);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(59, 130, 246, 0.2);
     }
     .detection-table th {
-        background: #1a1a2e;
-        color: white;
-        padding: 0.6rem 0.8rem;
+        background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+        color: #f1f5f9;
+        padding: 0.8rem 1rem;
         text-align: left;
         font-weight: 600;
         position: sticky;
         top: 0;
+        border-bottom: 2px solid rgba(59, 130, 246, 0.5);
     }
-    .detection-table th:first-child { border-radius: 8px 0 0 0; }
-    .detection-table th:last-child { border-radius: 0 8px 0 0; }
+    .detection-table th:first-child { border-radius: 12px 0 0 0; }
+    .detection-table th:last-child { border-radius: 0 12px 0 0; }
     .detection-table td {
-        padding: 0.5rem 0.8rem;
-        border-bottom: 1px solid #eee;
+        padding: 0.7rem 1rem;
+        border-bottom: 1px solid rgba(51, 65, 85, 0.5);
         vertical-align: middle;
+        color: #cbd5e1;
     }
-    .detection-table tr:hover td { background: #f0f4ff; }
+    .detection-table tr:hover td {
+        background: linear-gradient(90deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+    }
     .detection-table .text-cell {
-        font-weight: 600;
-        color: #c0392b;
+        font-weight: 700;
+        color: #f87171;
         max-width: 200px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        text-shadow: 0 0 10px rgba(248, 113, 113, 0.3);
     }
     .detection-table .context-cell {
-        color: #555;
+        color: #94a3b8;
         font-size: 0.82rem;
         max-width: 350px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-    .detection-table .confidence-high { color: #27ae60; font-weight: 700; }
-    .detection-table .confidence-mid { color: #f39c12; font-weight: 600; }
-    .detection-table .confidence-low { color: #95a5a6; }
+    .detection-table .confidence-high { color: #4ade80; font-weight: 700; }
+    .detection-table .confidence-mid { color: #fbbf24; font-weight: 600; }
+    .detection-table .confidence-low { color: #94a3b8; }
 
     /* 文件卡片 */
     .file-card {
-        background: white;
-        border: 1px solid #e0e0e0;
-        border-radius: 10px;
-        padding: 0.8rem 1rem;
-        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.75rem;
         display: flex;
         align-items: center;
-        gap: 0.8rem;
-        transition: box-shadow 0.2s;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
     }
-    .file-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .file-card .icon { font-size: 1.5rem; }
-    .file-card .name { font-weight: 600; color: #333; }
-    .file-card .size { color: #999; font-size: 0.82rem; }
+    .file-card:hover {
+        box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+        border-color: rgba(59, 130, 246, 0.6);
+        transform: translateY(-2px);
+    }
+    .file-card .icon { font-size: 1.8rem; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); }
+    .file-card .name { font-weight: 600; color: #f1f5f9; }
+    .file-card .size { color: #94a3b8; font-size: 0.85rem; }
 
     /* 按钮 */
     .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
         border: none;
         color: white;
         font-weight: 600;
-        padding: 0.6rem 1.5rem;
-        border-radius: 8px;
-        transition: transform 0.1s;
+        padding: 0.75rem 1.75rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        font-size: 1rem;
     }
-    .stButton > button[kind="primary"]:hover { transform: translateY(-1px); }
+    .stButton > button[kind="primary"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+    }
+    .stButton > button[kind="primary"]:active {
+        transform: translateY(0);
+    }
+
+    /* 次要按钮 */
+    .stButton > button:not([kind="primary"]) {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #e2e8f0;
+        font-weight: 500;
+        padding: 0.6rem 1.25rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    .stButton > button:not([kind="primary"]):hover {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+        border-color: rgba(59, 130, 246, 0.5);
+        transform: translateY(-1px);
+    }
 
     /* 步骤指示器 */
     .step-indicator {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 1.5rem;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 12px;
+        border: 1px solid rgba(59, 130, 246, 0.2);
     }
     .step {
         display: flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.4rem 0.8rem;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: 500;
+        gap: 0.5rem;
+        padding: 0.6rem 1rem;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
     }
-    .step.active { background: #667eea; color: white; }
-    .step.done { background: #27ae60; color: white; }
-    .step.pending { background: #eee; color: #999; }
-    .step-arrow { color: #ccc; }
+    .step.active {
+        background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    }
+    .step.done {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+    }
+    .step.pending {
+        background: rgba(51, 65, 85, 0.6);
+        color: #94a3b8;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .step-arrow {
+        color: #64748b;
+        font-weight: 700;
+    }
 
     /* 标签页 */
-    .tab-container {
-        display: flex;
-        gap: 0;
-        border-bottom: 2px solid #eee;
-        margin-bottom: 1rem;
+    .stTabs [data-baseweb="tab-list"] {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 12px;
+        padding: 0.5rem;
+        gap: 0.5rem;
+        border: 1px solid rgba(59, 130, 246, 0.2);
     }
-    .tab {
-        padding: 0.6rem 1.2rem;
-        cursor: pointer;
-        font-weight: 500;
-        color: #666;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -2px;
-        transition: all 0.2s;
+
+    .stTabs [data-baseweb="tab"] {
+        background: transparent !important;
+        color: #94a3b8 !important;
+        border-radius: 8px !important;
+        padding: 0.75rem 1.5rem !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
     }
-    .tab.active {
-        color: #667eea;
-        border-bottom-color: #667eea;
+
+    .stTabs [data-baseweb="tab"]:hover {
+        color: #60a5fa !important;
+        background: rgba(59, 130, 246, 0.1) !important;
     }
-    .tab:hover { color: #667eea; }
+
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%) !important;
+        color: #60a5fa !important;
+        border: 1px solid rgba(59, 130, 246, 0.4) !important;
+        box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2) !important;
+    }
 
     /* 成功横幅 */
     .success-banner {
-        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
         color: white;
-        padding: 1.5rem 2rem;
-        border-radius: 12px;
+        padding: 2rem 2.5rem;
+        border-radius: 16px;
         text-align: center;
-        margin: 1rem 0;
+        margin: 1.5rem 0;
+        box-shadow: 0 8px 30px rgba(22, 163, 74, 0.3);
+        border: 2px solid rgba(74, 222, 128, 0.5);
+        position: relative;
+        overflow: hidden;
     }
-    .success-banner h2 { margin: 0 0 0.5rem 0; }
-    .success-banner p { margin: 0; opacity: 0.9; }
+
+    .success-banner::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        animation: shine 3s infinite;
+    }
+
+    @keyframes shine {
+        0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    .success-banner h2 {
+        margin: 0 0 0.75rem 0;
+        font-size: 1.8rem;
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+    }
+    .success-banner p {
+        margin: 0;
+        opacity: 0.95;
+        font-size: 1.1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* 警告和信息提示 */
+    .stAlert {
+        background: rgba(15, 23, 42, 0.8) !important;
+        border: 1px solid rgba(59, 130, 246, 0.3) !important;
+        border-radius: 12px !important;
+        backdrop-filter: blur(10px);
+    }
+
+    .stAlert[data-baseweb="notification"] {
+        color: #cbd5e1 !important;
+    }
+
+    /* 输入框样式 */
+    .stTextInput > div > div,
+    .stTextArea > div > div,
+    .stNumberInput > div > div,
+    .stSelectbox > div > div,
+    .stMultiSelect > div > div {
+        background: rgba(15, 23, 42, 0.8) !important;
+        border: 1px solid rgba(59, 130, 246, 0.3) !important;
+        border-radius: 10px !important;
+        color: #cbd5e1 !important;
+        transition: all 0.3s ease;
+    }
+
+    .stTextInput > div > div:hover,
+    .stTextArea > div > div:hover,
+    .stNumberInput > div > div:hover,
+    .stSelectbox > div > div:hover,
+    .stMultiSelect > div > div:hover,
+    .stTextInput > div > div:focus-within,
+    .stTextArea > div > div:focus-within,
+    .stNumberInput > div > div:focus-within,
+    .stSelectbox > div > div:focus-within,
+    .stMultiSelect > div > div:focus-within {
+        border-color: rgba(59, 130, 246, 0.7) !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+    }
+
+    /* 文件上传器 */
+    .stFileUploader > section {
+        background: rgba(15, 23, 42, 0.8) !important;
+        border: 2px dashed rgba(59, 130, 246, 0.4) !important;
+        border-radius: 12px !important;
+        transition: all 0.3s ease;
+    }
+
+    .stFileUploader > section:hover {
+        border-color: rgba(59, 130, 246, 0.8) !important;
+        background: rgba(59, 130, 246, 0.05) !important;
+    }
+
+    /* 折叠面板 */
+    .streamlit-expanderHeader {
+        background: rgba(15, 23, 42, 0.8) !important;
+        border: 1px solid rgba(59, 130, 246, 0.3) !important;
+        border-radius: 10px !important;
+        color: #e2e8f0 !important;
+        transition: all 0.3s ease;
+    }
+
+    .streamlit-expanderHeader:hover {
+        border-color: rgba(59, 130, 246, 0.6) !important;
+    }
+
+    .streamlit-expanderContent {
+        background: rgba(15, 23, 42, 0.6) !important;
+        border: 1px solid rgba(59, 130, 246, 0.2) !important;
+        border-top: none !important;
+        border-radius: 0 0 10px 10px !important;
+    }
+
+    /* 数据表格样式 */
+    .stDataFrame {
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        border: 1px solid rgba(59, 130, 246, 0.2) !important;
+    }
+
+    /* 开关和复选框 */
+    .stCheckbox > label,
+    .stRadio > label,
+    .stToggle > label {
+        color: #e2e8f0 !important;
+    }
+
+    /* 滑块样式 */
+    .stSlider > div > div > div > div {
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6) !important;
+    }
+
+    .stSlider [data-baseweb="slider"] > div > div:last-child {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6) !important;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5) !important;
+    }
+
+    /* 动画效果 */
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); }
+        50% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); }
+    }
+
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .element-container {
+        animation: fade-in-up 0.5s ease-out;
+    }
+
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #60a5fa, #a78bfa);
+    }
+
+    /* 指标样式 */
+    .stMetric {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .stMetric label {
+        color: #94a3b8 !important;
+    }
+
+    .stMetric [data-testid="stMetricValue"] {
+        color: #f1f5f9 !important;
+        font-weight: 800;
+    }
+
+    /* 分隔线 */
+    hr {
+        border-color: rgba(59, 130, 246, 0.2) !important;
+        border-width: 1px !important;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -1914,11 +2418,166 @@ def _save_learned_words(learned: dict, config: MaskConfig):
 
 
 # ──────────────────────────────────────────────
+# 隐私模式控制
+# ──────────────────────────────────────────────
+
+def _render_privacy_controls():
+    """渲染隐私控制面板（固定在右上角）"""
+
+    privacy_html = """
+    <div id="privacy-control-panel" class="privacy-control-panel">
+        <button id="privacy-toggle-btn" class="privacy-toggle-btn" onclick="togglePrivacyMode()">
+            <span id="privacy-icon">🔒</span>
+            <span id="privacy-text">开启隐私模式</span>
+        </button>
+        <div id="privacy-slider-container" class="privacy-slider-container" style="display: none;">
+            <div class="privacy-slider-label">
+                <span>模糊程度</span>
+                <span class="privacy-slider-value" id="blur-value">8px</span>
+            </div>
+            <input type="range" id="blur-slider" class="privacy-slider" min="0" max="20" value="8" step="1" oninput="updateBlur(this.value)">
+            <div class="privacy-slider-label" style="margin-top: 12px;">
+                <span>透明度</span>
+                <span class="privacy-slider-value" id="opacity-value">30%</span>
+            </div>
+            <input type="range" id="opacity-slider" class="privacy-slider" min="10" max="90" value="30" step="5" oninput="updateOpacity(this.value)">
+            <div class="privacy-hint">
+                💡 隐私模式启用后，页面内容将被模糊处理<br>
+                按 <kbd style="background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 10px;">ESC</kbd> 键可快速切换
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // 隐私模式状态
+    let isPrivacyModeActive = false;
+    let currentBlur = 8;
+    let currentOpacity = 0.3;
+
+    // 从 localStorage 恢复状态
+    function loadPrivacyState() {
+        const saved = localStorage.getItem('privacyModeState');
+        if (saved) {
+            const state = JSON.parse(saved);
+            isPrivacyModeActive = state.active || false;
+            currentBlur = state.blur || 8;
+            currentOpacity = state.opacity || 0.3;
+
+            if (isPrivacyModeActive) {
+                applyPrivacyMode();
+                updateUI();
+            }
+        }
+    }
+
+    // 保存状态到 localStorage
+    function savePrivacyState() {
+        localStorage.setItem('privacyModeState', JSON.stringify({
+            active: isPrivacyModeActive,
+            blur: currentBlur,
+            opacity: currentOpacity
+        }));
+    }
+
+    // 应用隐私模式
+    function applyPrivacyMode() {
+        const root = document.documentElement;
+        root.style.setProperty('--privacy-blur', currentBlur + 'px');
+        root.style.setProperty('--privacy-opacity', currentOpacity);
+
+        if (isPrivacyModeActive) {
+            document.body.classList.add('privacy-mode-active');
+        } else {
+            document.body.classList.remove('privacy-mode-active');
+        }
+    }
+
+    // 更新 UI
+    function updateUI() {
+        const btn = document.getElementById('privacy-toggle-btn');
+        const icon = document.getElementById('privacy-icon');
+        const text = document.getElementById('privacy-text');
+        const sliderContainer = document.getElementById('privacy-slider-container');
+        const blurSlider = document.getElementById('blur-slider');
+        const opacitySlider = document.getElementById('opacity-slider');
+        const blurValue = document.getElementById('blur-value');
+        const opacityValue = document.getElementById('opacity-value');
+
+        if (isPrivacyModeActive) {
+            btn.classList.add('active');
+            icon.textContent = '🔓';
+            text.textContent = '关闭隐私模式';
+            sliderContainer.style.display = 'block';
+        } else {
+            btn.classList.remove('active');
+            icon.textContent = '🔒';
+            text.textContent = '开启隐私模式';
+            sliderContainer.style.display = 'none';
+        }
+
+        if (blurSlider) blurSlider.value = currentBlur;
+        if (opacitySlider) opacitySlider.value = currentOpacity * 100;
+        if (blurValue) blurValue.textContent = currentBlur + 'px';
+        if (opacityValue) opacityValue.textContent = Math.round(currentOpacity * 100) + '%';
+    }
+
+    // 切换隐私模式
+    function togglePrivacyMode() {
+        isPrivacyModeActive = !isPrivacyModeActive;
+        applyPrivacyMode();
+        updateUI();
+        savePrivacyState();
+    }
+
+    // 更新模糊程度
+    function updateBlur(value) {
+        currentBlur = parseInt(value);
+        document.getElementById('blur-value').textContent = currentBlur + 'px';
+        if (isPrivacyModeActive) {
+            applyPrivacyMode();
+            savePrivacyState();
+        }
+    }
+
+    // 更新透明度
+    function updateOpacity(value) {
+        currentOpacity = parseInt(value) / 100;
+        document.getElementById('opacity-value').textContent = value + '%';
+        if (isPrivacyModeActive) {
+            applyPrivacyMode();
+            savePrivacyState();
+        }
+    }
+
+    // ESC 键快速切换
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            togglePrivacyMode();
+        }
+    });
+
+    // 页面加载时恢复状态
+    document.addEventListener('DOMContentLoaded', loadPrivacyState);
+
+    // 立即尝试加载状态（如果 DOM 已加载）
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        loadPrivacyState();
+    }
+    </script>
+    """
+
+    st.components.v1.html(privacy_html, height=0, width=0)
+
+
+# ──────────────────────────────────────────────
 # 主应用
 # ──────────────────────────────────────────────
 
 def main():
     _inject_css()
+
+    # 渲染隐私控制面板
+    _render_privacy_controls()
 
     # 侧边栏
     mode, ner_enabled, irreversible, learn_words = render_sidebar()

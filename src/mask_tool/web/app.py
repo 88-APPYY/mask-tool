@@ -106,59 +106,39 @@ def _inject_css():
         z-index: 0;
     }
 
-    /* 隐私模式容器 */
-    .privacy-mode-active .main,
-    .privacy-mode-active .stApp,
-    .privacy-mode-active [data-testid="stSidebar"],
-    .privacy-mode-active .element-container,
-    .privacy-mode-active .stMarkdown,
-    .privacy-mode-active .stDataFrame,
-    .privacy-mode-active .stButton,
-    .privacy-mode-active .stSelectbox,
-    .privacy-mode-active .stTextInput,
-    .privacy-mode-active .stFileUploader,
-    .privacy-mode-active .stTab,
-    .privacy-mode-active .stExpander,
-    .privacy-mode-active .stMetric,
-    .privacy-mode-active .stCheckbox,
-    .privacy-mode-active .stRadio,
-    .privacy-mode-active .stSlider,
-    .privacy-mode-active .stToggle,
-    .privacy-mode-active .stTextArea,
-    .privacy-mode-active .stNumberInput,
-    .privacy-mode-active .stDateInput,
-    .privacy-mode-active .stTimeInput,
-    .privacy-mode-active .stColorPicker,
-    .privacy-mode-active .stMultiSelect,
-    .privacy-mode-active .stSelectSlider,
-    .privacy-mode-active .stFileUploaderDropzone,
-    .privacy-mode-active .stForm,
-    .privacy-mode-active .stFormSubmitButton,
-    .privacy-mode-active .stDownloadButton,
-    .privacy-mode-active .stCameraInput,
-    .privacy-mode-active .stImage,
-    .privacy-mode-active .stAudio,
-    .privacy-mode-active .stVideo,
-    .privacy-mode-active .stAltair,
-    .privacy-mode-active .stBokehChart,
-    .privacy-mode-active .stPlotlyChart,
-    .privacy-mode-active .stPyplot,
-    .privacy-mode-active .stGraphvizChart,
-    .privacy-mode-active .stDeckGlJsonChart,
-    .privacy-mode-active .stVegaLiteChart,
-    .privacy-mode-active .stDataFrame,
-    .privacy-mode-active .stTable,
-    .privacy-mode-active .stJson,
-    .privacy-mode-active .stCode,
-    .privacy-mode-active .stEcho,
-    .privacy-mode-active .stException,
-    .privacy-mode-active .stWarning,
-    .privacy-mode-active .stInfo,
-    .privacy-mode-active .stSuccess,
-    .privacy-mode-active .stError {
-        filter: blur(var(--privacy-blur, 8px));
-        opacity: var(--privacy-opacity, 0.3);
+    /* 隐私模式容器 - 使用透明度优先 */
+    .privacy-mode-active .stApp {
+        position: relative;
+    }
+
+    /* 隐私模式遮罩层 - 覆盖整个页面内容 */
+    .privacy-mode-active::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, var(--privacy-opacity-overlay, 0.7));
+        pointer-events: none;
+        z-index: 999998;
         transition: all 0.3s ease;
+    }
+
+    /* 隐私模式下调整页面元素透明度 */
+    .privacy-mode-active .main > *,
+    .privacy-mode-active [data-testid="stSidebar"] > *,
+    .privacy-mode-active .main .block-container > * {
+        opacity: var(--privacy-opacity-content, 0.2) !important;
+        transition: all 0.3s ease;
+    }
+
+    /* 确保隐私控制面板始终可见 */
+    .privacy-control-panel,
+    .privacy-control-panel * {
+        opacity: 1 !important;
+        filter: none !important;
+        visibility: visible !important;
     }
 
     /* 隐私控制按钮保持可见 */
@@ -2432,17 +2412,17 @@ def _render_privacy_controls():
         </button>
         <div id="privacy-slider-container" class="privacy-slider-container" style="display: none;">
             <div class="privacy-slider-label">
-                <span>模糊程度</span>
-                <span class="privacy-slider-value" id="blur-value">8px</span>
+                <span>遮罩透明度</span>
+                <span class="privacy-slider-value" id="overlay-value">70%</span>
             </div>
-            <input type="range" id="blur-slider" class="privacy-slider" min="0" max="20" value="8" step="1" oninput="updateBlur(this.value)">
+            <input type="range" id="overlay-slider" class="privacy-slider" min="30" max="95" value="70" step="5" oninput="updateOverlayOpacity(this.value)">
             <div class="privacy-slider-label" style="margin-top: 12px;">
-                <span>透明度</span>
-                <span class="privacy-slider-value" id="opacity-value">30%</span>
+                <span>内容透明度</span>
+                <span class="privacy-slider-value" id="content-value">20%</span>
             </div>
-            <input type="range" id="opacity-slider" class="privacy-slider" min="10" max="90" value="30" step="5" oninput="updateOpacity(this.value)">
+            <input type="range" id="content-slider" class="privacy-slider" min="5" max="50" value="20" step="5" oninput="updateContentOpacity(this.value)">
             <div class="privacy-hint">
-                💡 隐私模式启用后，页面内容将被模糊处理<br>
+                💡 隐私模式启用后，页面内容将被透明化隐藏<br>
                 按 <kbd style="background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 10px;">ESC</kbd> 键可快速切换
             </div>
         </div>
@@ -2451,8 +2431,8 @@ def _render_privacy_controls():
     <script>
     // 隐私模式状态
     let isPrivacyModeActive = false;
-    let currentBlur = 8;
-    let currentOpacity = 0.3;
+    let overlayOpacity = 0.7;  // 遮罩层透明度 (0-1)
+    let contentOpacity = 0.2;  // 内容透明度 (0-1)
 
     // 从 localStorage 恢复状态
     function loadPrivacyState() {
@@ -2460,8 +2440,8 @@ def _render_privacy_controls():
         if (saved) {
             const state = JSON.parse(saved);
             isPrivacyModeActive = state.active || false;
-            currentBlur = state.blur || 8;
-            currentOpacity = state.opacity || 0.3;
+            overlayOpacity = state.overlayOpacity !== undefined ? state.overlayOpacity : 0.7;
+            contentOpacity = state.contentOpacity !== undefined ? state.contentOpacity : 0.2;
 
             if (isPrivacyModeActive) {
                 applyPrivacyMode();
@@ -2474,21 +2454,24 @@ def _render_privacy_controls():
     function savePrivacyState() {
         localStorage.setItem('privacyModeState', JSON.stringify({
             active: isPrivacyModeActive,
-            blur: currentBlur,
-            opacity: currentOpacity
+            overlayOpacity: overlayOpacity,
+            contentOpacity: contentOpacity
         }));
     }
 
-    // 应用隐私模式
+    // 应用隐私模式 - 使用透明度优先
     function applyPrivacyMode() {
         const root = document.documentElement;
-        root.style.setProperty('--privacy-blur', currentBlur + 'px');
-        root.style.setProperty('--privacy-opacity', currentOpacity);
 
+        // 设置CSS变量
+        root.style.setProperty('--privacy-opacity-overlay', overlayOpacity);
+        root.style.setProperty('--privacy-opacity-content', contentOpacity);
+
+        // 应用或移除隐私模式类
         if (isPrivacyModeActive) {
-            document.body.classList.add('privacy-mode-active');
+            document.documentElement.classList.add('privacy-mode-active');
         } else {
-            document.body.classList.remove('privacy-mode-active');
+            document.documentElement.classList.remove('privacy-mode-active');
         }
     }
 
@@ -2498,10 +2481,10 @@ def _render_privacy_controls():
         const icon = document.getElementById('privacy-icon');
         const text = document.getElementById('privacy-text');
         const sliderContainer = document.getElementById('privacy-slider-container');
-        const blurSlider = document.getElementById('blur-slider');
-        const opacitySlider = document.getElementById('opacity-slider');
-        const blurValue = document.getElementById('blur-value');
-        const opacityValue = document.getElementById('opacity-value');
+        const overlaySlider = document.getElementById('overlay-slider');
+        const contentSlider = document.getElementById('content-slider');
+        const overlayValue = document.getElementById('overlay-value');
+        const contentValue = document.getElementById('content-value');
 
         if (isPrivacyModeActive) {
             btn.classList.add('active');
@@ -2515,10 +2498,10 @@ def _render_privacy_controls():
             sliderContainer.style.display = 'none';
         }
 
-        if (blurSlider) blurSlider.value = currentBlur;
-        if (opacitySlider) opacitySlider.value = currentOpacity * 100;
-        if (blurValue) blurValue.textContent = currentBlur + 'px';
-        if (opacityValue) opacityValue.textContent = Math.round(currentOpacity * 100) + '%';
+        if (overlaySlider) overlaySlider.value = overlayOpacity * 100;
+        if (contentSlider) contentSlider.value = contentOpacity * 100;
+        if (overlayValue) overlayValue.textContent = Math.round(overlayOpacity * 100) + '%';
+        if (contentValue) contentValue.textContent = Math.round(contentOpacity * 100) + '%';
     }
 
     // 切换隐私模式
@@ -2529,20 +2512,20 @@ def _render_privacy_controls():
         savePrivacyState();
     }
 
-    // 更新模糊程度
-    function updateBlur(value) {
-        currentBlur = parseInt(value);
-        document.getElementById('blur-value').textContent = currentBlur + 'px';
+    // 更新遮罩层透明度
+    function updateOverlayOpacity(value) {
+        overlayOpacity = parseInt(value) / 100;
+        document.getElementById('overlay-value').textContent = value + '%';
         if (isPrivacyModeActive) {
             applyPrivacyMode();
             savePrivacyState();
         }
     }
 
-    // 更新透明度
-    function updateOpacity(value) {
-        currentOpacity = parseInt(value) / 100;
-        document.getElementById('opacity-value').textContent = value + '%';
+    // 更新内容透明度
+    function updateContentOpacity(value) {
+        contentOpacity = parseInt(value) / 100;
+        document.getElementById('content-value').textContent = value + '%';
         if (isPrivacyModeActive) {
             applyPrivacyMode();
             savePrivacyState();
@@ -2562,6 +2545,9 @@ def _render_privacy_controls():
     // 立即尝试加载状态（如果 DOM 已加载）
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
         loadPrivacyState();
+    } else {
+        // 延迟一点再尝试
+        setTimeout(loadPrivacyState, 100);
     }
     </script>
     """
